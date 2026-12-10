@@ -23,27 +23,34 @@ outside this folder, by pasting this.
 
 1. Check Node: `node --version` has to say 20 or newer. If it is older or missing, stop and tell me.
 
-2. Install the command for my user: `npm install -g github:glitchless-gg/glitchless-ui`. Then run
+2. Install the command for my user: `npm install -g github:glitchless-gg/glitchless-ui`. If
+   `command -v glitchless-ui` already finds one, tell me where and ask before replacing it. Then run
    `glitchless-ui where` (the library's folder, ~/.glitchless-ui unless I set GLITCHLESS_UI_LIBRARY)
    and `glitchless-ui games`. If the install fails for permissions, tell me; do not use sudo.
 
-3. Connect yourself to its MCP server for all my projects, not just this one. The server is the
-   command `glitchless-ui mcp` over stdio. In Claude Code:
-   `claude mcp add --scope user glitchless-ui -- glitchless-ui mcp`. In any other tool, add a stdio
-   server named glitchless-ui running `glitchless-ui mcp`, the way your tool adds one for every
-   project.
+3. Connect yourself to its MCP server for all my projects, not just this one: a stdio server named
+   glitchless-ui that runs `glitchless-ui mcp`. If your tool starts servers without my shell's PATH,
+   use the full path `command -v glitchless-ui` prints. If a server with that name is already there,
+   keep it and tell me.
+   - Claude Code: `claude mcp add --scope user glitchless-ui -- glitchless-ui mcp`
+   - Codex: `codex mcp add glitchless-ui -- glitchless-ui mcp`
+   - Cursor: under "mcpServers" in ~/.cursor/mcp.json,
+     "glitchless-ui": { "command": "glitchless-ui", "args": ["mcp"] }
+   - Any other tool: the way it adds a server for every project.
 
 4. Add the skill. Copy SKILL.md from the installed package (`$(npm root -g)/glitchless-ui/SKILL.md`)
-   into the folder you load skills from for every project, as glitchless-ui/SKILL.md (in Claude
-   Code: ~/.claude/skills/glitchless-ui/SKILL.md). If your tool has no skills, tell me, and read
-   that file now instead.
+   into the folder you load skills from for every project, as glitchless-ui/SKILL.md: ~/.claude/skills
+   in Claude Code, ~/.codex/skills in Codex, ~/.cursor/skills in Cursor. If your tool has no skills,
+   tell me, and read that file now instead.
 
-5. If your tool has to restart to load a new MCP server or skill, tell me to restart it.
+5. If the new tools don't work yet because your tool loads MCP servers or skills only at start,
+   tell me to restart it.
 
-6. If this folder is a game, read the skill, then offer to add the game: its details with
-   `glitchless-ui game <id>` (name, genre, engine, platforms, input, and --repo set to this folder)
-   and a first few screens. Ask me which screens first, and capture nothing I have not agreed to.
-   Keep story spoilers out.
+6. If this folder is a game, read the skill, then offer to add it. Ask me which screens to add
+   first, and anything you can't read from its files (its genre, platforms and input). Then set its
+   details with `glitchless-ui game <id>`, the id a short lowercase name such as my-tactics, with
+   --repo set to this folder, and add only the screens I name, following the skill. Keep story
+   spoilers out.
 
 7. Tell me what you did: where the command and the library are, how you connected yourself, where
    the skill went, what is left for me (a restart), and that `glitchless-ui serve` shows the library

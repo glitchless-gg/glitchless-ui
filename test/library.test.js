@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { addScreen, updateScreen, removeScreen, getScreen, setGame, importFolder, search, listGames, exportSite, Problem } from '../src/index.js';
+import { addScreen, updateScreen, removeScreen, getScreen, setGame, importFolder, search, listGames, exportSite, slug, Problem } from '../src/index.js';
 import { tempLibrary, picture } from './helpers.js';
 
 function seed(t) {
@@ -50,6 +50,12 @@ test('search finds a talking scene by plain words, with the game named', (t) => 
   assert.equal(search(lib, { query: 'shop' }).results[0].id, 'star-game/shop-buy-and-sell');
   assert.equal(search(lib, { query: 'talking', game: 'other-studio' }).results.length, 0);
   assert.equal(search(lib, { query: 'nothing like this zzz' }).results.length, 0);
+});
+
+test('an id made from a long title ends on a whole word', () => {
+  assert.equal(slug('Title screen: centred logo over painted night key art, Press any button'), 'title-screen-centred-logo-over-painted-night-key-art-press');
+  assert.equal(slug('Shop: buy and sell'), 'shop-buy-and-sell');
+  assert.equal(slug('x'.repeat(80)).length, 60);
 });
 
 test('search lists only screens a word names, unless only descriptions match', (t) => {

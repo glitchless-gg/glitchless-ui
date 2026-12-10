@@ -36,21 +36,22 @@ lists the kinds of screen. Nothing found? Say so, and offer to add the screen.
 
 ## Add a screen
 
-1. **Capture it at the game's real size**, as players see it: the game's own capture tool or a screenshot
-   of the running game. One state per picture. Keep spoilers out unless the user says otherwise: a spoiler is
+1. **Capture it as players see it**: the whole screen of the running game, from its own capture tool or a
+   screenshot (a window scaled up from the game's base size is fine). One state per picture. Keep spoilers out unless the user says otherwise: a spoiler is
    story (a late plot turn, who dies or betrays, a character who joins late, a late chapter's name), not a
    mechanic. Naming a system the screen shows (a class change, a forge, a second shop) is fine.
 2. **Look at it**, then read the code that draws it, so every sentence is true.
 3. Add it:
    ```bash
-   glitchless-ui add capture.png --game my-game --category dialogue \
+   glitchless-ui add capture.png --game my-game --category dialogue --id talking-scene-two-portraits \
      --title "Talking scene: two portraits, the speaker lit" \
      --description "What is on screen and how it works: layout, each part, sizes, controls." \
      --notes "What is worth copying and why it is this way: the decisions and the user's own rules." \
      --tags "dialogue,portraits,gamepad" \
      --code "src/ui/DialoguePanel.gd:the panel" --code "src/ui/Theme.gd:colours and sizes"
    ```
-   Or `ui_add` with the same fields. A new game id makes the game; set its details once:
+   Or `ui_add` with the same fields. Give each screen a short `--id` (without one, it comes from the
+   title). A new game id makes the game; set its details once:
    `glitchless-ui game my-game --name "My Game" --genre "tactics RPG" --style "pixel art" --platforms "PC,Steam Deck" --input "gamepad" --repo /path/to/repo`.
    Give it its art for the library's home page if the project has store art: `--cover` (a 16:9 capsule with the
    name), `--hero` (a wide picture with no words) and `--logo` (the name on a clear background).

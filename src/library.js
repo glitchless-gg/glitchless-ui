@@ -26,8 +26,12 @@ export function libraryPath(given) {
 }
 
 export function slug(text) {
-  return String(text || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+  const s = String(text || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (s.length <= 60) return s;
+  // A long title is cut after its last whole word that fits, never mid-word.
+  const cut = s.slice(0, 61).lastIndexOf('-');
+  return cut > 20 ? s.slice(0, cut) : s.slice(0, 60).replace(/-+$/, '');
 }
 
 function readJson(file, fallback) {
