@@ -5,102 +5,198 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI Library · Glitchless</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Outfit and Inter come with the page (fonts/, SIL Open Font License), so it loads nothing from elsewhere. */
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/outfit-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/outfit-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
   :root {
-    --ink: #0b1222; --navy: #14213d; --panel: #18264a; --panel-2: #1e2f58; --line: #2a3b66;
-    --mint: #2ee6a6; --coral: #ff6b57; --text: #eef2fa; --muted: #9aa8c4; --dim: #6c7a98;
-    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --ink: #0b1222; --navy: #14213d; --panel: #18264a; --line: #2a3b66; --line-strong: #5e71a4;
+    --mint: #2ee6a6; --on-mint: #062218; --coral: #ff6b57; --text: #eef2fa; --muted: #9aa8c4; --dim: #8794b1;
     --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --display: 'Outfit', var(--sans);
+    --gutter: 28px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.5 var(--sans); }
+  html.lock { overflow: hidden; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; }
-  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 18px; align-items: center; padding: 12px 28px;
-    background: rgba(11, 18, 34, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 18px; align-items: center; padding: 12px var(--gutter);
+    background: var(--ink); border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; font: 700 20px var(--display); white-space: nowrap; }
   .brand img { height: 26px; }
-  .brand span { color: var(--mint); }
-  .search { flex: 1; max-width: 640px; position: relative; }
-  .search input { width: 100%; padding: 10px 14px 10px 38px; border-radius: 10px; border: 1px solid var(--line);
+  .search { flex: 1; max-width: 640px; position: relative; color: var(--muted); }
+  .search input { width: 100%; padding: 10px 14px 10px 38px; border-radius: 8px; border: 1px solid var(--line-strong);
     background: var(--navy); color: var(--text); font: 15px var(--sans); outline: none; }
   .search input:focus { border-color: var(--mint); }
-  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .6; }
-  nav.games { display: flex; gap: 6px; flex-wrap: wrap; }
-  nav.games a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 13px; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; }
+  nav.games { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  nav.games[hidden] { display: none; }
+  nav.games a { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
   nav.games a.on, nav.games a:hover { border-color: var(--mint); color: var(--text); }
-  main { padding: 28px; max-width: 1600px; margin: 0 auto; }
+  main { padding: var(--gutter); max-width: 1600px; margin: 0 auto; }
   h1 { font: 800 34px/1.15 var(--display); margin: 0 0 8px; }
-  h2 { font: 700 22px var(--display); margin: 34px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-  h3 { font: 600 13px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 10px; }
+  h2 { font: 700 21px var(--display); margin: 36px 0 12px; scroll-margin-top: 84px; }
+  h3, .h3 { font: 600 17px var(--display); margin: 22px 0 8px; }
+  .h1 { font: 800 34px/1.15 var(--display); margin: 0 0 8px; }
   .lede { color: var(--muted); max-width: 820px; margin: 0 0 14px; font-size: 16px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .chip { padding: 3px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 12.5px; font-weight: 600; }
-  .chip.mint { background: rgba(46, 230, 166, .14); color: var(--mint); }
-  .chip.coral { background: rgba(255, 107, 87, .15); color: var(--coral); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer;
-    transition: transform .12s ease, border-color .12s ease; display: flex; flex-direction: column; }
-  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: var(--mint); outline: none; }
-  .card .shot { aspect-ratio: 16 / 9; background: #000; }
+  .ref { color: var(--coral); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 18px; }
+  .card { display: flex; flex-direction: column; gap: 6px; cursor: pointer; outline: none; }
+  .card .shot { aspect-ratio: 16 / 9; background: var(--navy); border-radius: 8px; overflow: hidden; position: relative;
+    outline: 2px solid transparent; outline-offset: 2px; margin-bottom: 2px; }
+  .card:hover .shot, .card:focus-visible .shot { outline-color: var(--mint); }
   .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
-  .card .title { font-weight: 600; line-height: 1.3; }
-  .card .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--dim); font-size: 12.5px; }
-  .gamecard .shot { aspect-ratio: 16 / 8; }
-  .gamecard .title { font: 700 19px var(--display); }
-  .jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 0; }
-  .jump a { padding: 6px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); font-weight: 600; }
-  .jump a:hover { color: var(--text); border-color: var(--mint); }
+  .card .title { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .meta { color: var(--dim); font-size: 13px; min-height: 1.5em; }
+  .cover .title { font: 700 18px var(--display); }
+  .jump { display: flex; gap: 4px 20px; flex-wrap: wrap; margin: 18px 0 0; }
+  .jump button { background: none; border: 0; padding: 8px 0; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .jump button:hover { color: var(--mint); }
   .empty { color: var(--muted); padding: 40px 0; }
-  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; color: var(--muted); font-size: 14px; margin: 10px 0; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; color: var(--muted); font-size: 14px; margin: 0 0 6px; }
   .facts b { color: var(--dim); font-weight: 600; }
+  /* The banner: a game's hero picture with its logo, full width under the header */
+  .banner { position: relative; min-height: clamp(280px, 38vh, 420px); display: flex; flex-direction: column; justify-content: flex-end;
+    overflow: hidden; background: var(--navy); }
+  .banner[hidden] { display: none; }
+  .banner .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .banner .shade { position: absolute; inset: 0; background:
+      linear-gradient(90deg, rgba(11,18,34,.92) 0, rgba(11,18,34,.85) calc(max(0px, (100% - 1600px) / 2) + 640px),
+        rgba(11,18,34,0) calc(max(0px, (100% - 1600px) / 2) + 980px)),
+      linear-gradient(0deg, var(--ink) 0%, rgba(11,18,34,0) 40%); }
+  .banner .inner { position: relative; width: 100%; max-width: 1600px; margin: 0 auto; padding: 24px var(--gutter) 36px; }
+  .banner .logo { display: block; max-width: min(420px, 70vw); max-height: clamp(60px, 14vh, 150px); margin-bottom: 12px; }
+  .banner .name { font-size: clamp(34px, 5vw, 52px); margin: 0 0 10px; }
+  .banner .genre { color: var(--text); font-weight: 600; margin: 0; }
+  .banner .blurb { max-width: 560px; color: var(--text); margin: 8px 0 16px; font-size: 16px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .banner .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dots { position: absolute; right: var(--gutter); bottom: 36px; display: flex; }
+  .dots button { width: 28px; height: 28px; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; }
+  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+  .dots button[aria-current="true"]::before { background: var(--mint); width: 12px; height: 12px; }
+  /* Rows that scroll sideways */
+  .row { margin: 6px 0 26px; }
+  .row-head { display: flex; align-items: baseline; gap: 16px; }
+  .row-head h2 { margin: 0; }
+  .row-head a { color: var(--muted); font-size: 14px; font-weight: 600; padding: 8px 0; }
+  .row-head a:hover { color: var(--mint); }
+  .rail { position: relative; }
+  .track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth;
+    padding: 8px var(--gutter) 12px; margin: 0 calc(-1 * var(--gutter)); scroll-padding: 0 var(--gutter); scrollbar-width: none; }
+  .track::-webkit-scrollbar, nav.games::-webkit-scrollbar { display: none; }
+  .track > .card { flex: 0 0 auto; width: clamp(240px, 21vw, 320px); scroll-snap-align: start; }
+  .track.covers > .card { width: clamp(260px, 23vw, 380px); }
+  .rail .nav { position: absolute; top: 8px; bottom: 12px; width: 52px; border: 0; color: var(--text); cursor: pointer;
+    display: grid; place-items: center; opacity: 0; transition: opacity .15s ease; z-index: 2; }
+  .rail .nav svg { width: 28px; height: 28px; }
+  .rail .nav.prev { left: calc(-1 * var(--gutter)); background: linear-gradient(90deg, rgba(11,18,34,.95), rgba(11,18,34,0)); }
+  .rail .nav.next { right: calc(-1 * var(--gutter)); background: linear-gradient(270deg, rgba(11,18,34,.95), rgba(11,18,34,0)); }
+  .rail:hover .nav, .rail .nav:focus-visible { opacity: 1; }
+  .rail .nav[hidden] { display: none; }
+  .cover { position: relative; }
+  .cover .name-over { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 800 22px var(--display); }
+  .cover .shade-over { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(11,18,34,.9), rgba(11,18,34,0) 60%); }
   /* The screen view */
-  .view { position: fixed; inset: 0; z-index: 10; background: rgba(5, 9, 18, .94); display: none; }
+  .view { position: fixed; inset: 0; z-index: 10; background: var(--ink); display: none; }
   .view.open { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
-  .view .stage { display: flex; align-items: center; justify-content: center; padding: 28px; position: relative; min-height: 0; }
-  .view .stage img { max-width: 100%; max-height: calc(100vh - 56px); border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); cursor: zoom-in; }
+  .view .stage { position: relative; display: grid; place-items: center; padding: 68px 76px 28px; min-height: 0; }
+  .view .stage #full { display: block; max-width: 100%; }
+  .view .stage img { display: block; max-width: 100%; max-height: calc(100vh - 96px); border-radius: 8px; }
   .view aside { background: var(--navy); border-left: 1px solid var(--line); padding: 26px 24px; overflow-y: auto; }
-  .view aside h1 { font-size: 24px; }
-  .view .sec { margin-top: 18px; }
-  .view .sec p { margin: 4px 0 0; color: #d5dcec; white-space: pre-wrap; }
-  .view code, .code { font-family: var(--mono); font-size: 12.5px; }
-  .code li { margin: 6px 0; color: var(--muted); }
-  .code li code { color: var(--text); word-break: break-all; }
-  .idrow { display: flex; gap: 8px; align-items: center; margin-top: 18px; }
-  .idrow code { background: var(--panel); padding: 5px 8px; border-radius: 6px; flex: 1; overflow-x: auto; white-space: nowrap; }
-  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; font-size: 13px; }
+  .view aside h1 { font-size: 24px; outline: none; }
+  .view aside .meta { color: var(--muted); margin: 0; }
+  .view aside .meta a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .view aside .meta a:hover { color: var(--mint); }
+  .view aside p { margin: 14px 0 0; white-space: pre-wrap; }
+  .view aside .tags { color: var(--dim); font-size: 13px; margin-top: 22px; }
+  .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+  .clamp.desc { --lines: 9; } .clamp.notes { --lines: 3; }
+  .clamp.open { display: block; }
+  .more { background: none; border: 0; padding: 8px 0; color: var(--mint); font-weight: 600; font-size: 14px; cursor: pointer; }
+  .more:hover { text-decoration: underline; }
+  .more[hidden] { display: none; }
+  .prompt { margin-top: 18px; }
+  .prompt textarea { display: block; width: 100%; resize: none; overflow-y: auto; max-height: 190px; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--ink); color: var(--text); font: 14px/1.5 var(--sans); outline: none; }
+  .prompt textarea:focus { border-color: var(--mint); }
+  .prompt .btn { margin-top: 8px; }
+  .prompt .status { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--panel); cursor: pointer; font-weight: 600; font-size: 14px; }
   .btn:hover { border-color: var(--mint); }
+  .btn.primary { background: var(--mint); color: var(--on-mint); border-color: var(--mint); min-height: 44px; padding: 10px 18px; font-size: 15px; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { min-height: 44px; padding: 10px 18px; font-size: 15px; }
   .close { position: absolute; top: 16px; left: 16px; }
-  .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; font-size: 20px; }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; justify-content: center; padding: 0; }
   .arrow.prev { left: 16px; } .arrow.next { right: 16px; }
   @media (max-width: 900px) {
-    header { flex-wrap: wrap; padding: 10px 16px; } main { padding: 18px 16px; }
+    :root { --gutter: 16px; }
+    header { flex-wrap: wrap; padding: 10px var(--gutter); gap: 10px 14px; }
+    .search { min-width: 0; max-width: none; }
+    nav.games { order: 3; flex-basis: 100%; }
+    main { padding: 18px var(--gutter); }
+    .banner .inner { position: relative; padding: clamp(32px, 18vh, 150px) var(--gutter) 28px; }
+    .banner .logo { max-height: 96px; }
     .view.open { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
+    .view .stage { padding: 12px var(--gutter); grid-template-columns: 1fr auto auto; grid-template-areas: "pic pic pic" "close prev next"; gap: 10px; }
+    .view .stage #full { grid-area: pic; }
+    .view .stage img { max-height: 60vh; }
+    .close, .arrow { position: static; transform: none; }
+    .close { grid-area: close; justify-self: start; min-height: 44px; } .arrow.prev { grid-area: prev; } .arrow.next { grid-area: next; }
     .view aside { border-left: 0; border-top: 1px solid var(--line); }
   }
+  /* On a short desktop window home keeps a row of screens above the fold: its banner drops the blurb,
+     which the game's own page still shows. */
+  @media (max-height: 820px) and (min-aspect-ratio: 1/1) {
+    .banner.home { min-height: 0; }
+    .banner.home .blurb { display: none; }
+    .banner.home .genre { margin-bottom: 14px; }
+    .banner .logo { max-height: clamp(56px, 11vh, 120px); }
+    .banner .inner { padding: 16px var(--gutter) 24px; }
+  }
+  /* A portrait phone's text runs the full width, so its shade rises from the bottom instead. */
+  @media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+    .banner .shade { background: linear-gradient(0deg, var(--ink) 0%, rgba(11,18,34,.88) 62%, rgba(11,18,34,.2) 100%); }
+  }
+  @media (hover: none) { .rail .nav { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } .rail .nav { transition: none; } }
 </style>
 </head>
 <body>
-<header>
-  <a class="brand" href="#/"><img src="mark-dark.svg" alt=""> UI <span>Library</span></a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+</svg>
+<header id="top">
+  <a class="brand" href="#/"><img src="mark-dark.svg" alt=""> UI Library</a>
   <label class="search">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Search screens: talking scene, level up, shop…" autocomplete="off">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="q" type="search" aria-label="Search screens" placeholder="Search screens: talking scene, level up, shop…" autocomplete="off">
   </label>
-  <nav class="games" id="gamenav"></nav>
+  <nav class="games" id="gamenav" aria-label="Games" hidden></nav>
 </header>
+<section class="banner" id="banner" hidden></section>
 <main id="main"></main>
-<div class="view" id="view" role="dialog" aria-modal="true">
+<div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="view-title">
   <div class="stage">
-    <button class="btn close" id="close" title="Close (Esc)">✕ Close</button>
-    <button class="btn arrow prev" id="prev" title="Previous (←)">‹</button>
-    <a id="full" target="_blank" rel="noopener"><img id="big" alt=""></a>
-    <button class="btn arrow next" id="next" title="Next (→)">›</button>
+    <a id="full" target="_blank" rel="noopener" aria-label="Open the full-size picture in a new tab"><img id="big" alt=""></a>
+    <button class="btn close" id="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Close</button>
+    <button class="btn arrow prev" id="prev" aria-label="Previous screen"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button class="btn arrow next" id="next" aria-label="Next screen"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
   </div>
   <aside id="detail"></aside>
 </div>
@@ -117,8 +213,17 @@ function el(tag, props = {}, ...kids) {
   for (const kid of kids.flat()) if (kid != null) n.append(kid);
   return n;
 }
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#i-${name}`); svg.append(use);
+  return svg;
+}
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let DATA = { games: [], screens: [], groups: [] };
 const CAT = new Map();
+const many = () => DATA.games.length > 1;
 const stem = (w) => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
 const words = (t) => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem);
 const STOP = new Set(words('a an the in of for to and or our my with like from on at is it this that how show me find ui screen screens one'));
@@ -132,123 +237,296 @@ function score(s, q) {
   return hit ? total + 3 * hit / q.length : 0;
 }
 
-function card(s, showGame) {
-  return el('a', { class: 'card', href: `#/screen/${s.id}`, tabindex: 0 },
-    el('div', { class: 'shot' }, el('img', { src: s.preview || s.image, alt: s.title, loading: 'lazy' })),
-    el('div', { class: 'body' },
-      el('div', { class: 'title', text: s.title }),
-      el('div', { class: 'meta' }, el('span', { class: 'chip mint', text: s.categoryName }), showGame ? el('span', { text: s.gameName }) : null)));
+/** A screen's picture and title; the line under it names what the title and the page around it don't. */
+function card(s, { kind = true } = {}) {
+  const saysKind = s.title.toLowerCase().startsWith(s.categoryName.toLowerCase());
+  const meta = [kind && !saysKind ? s.categoryName : null, many() ? s.gameName : null].filter(Boolean).join(' · ');
+  return el('a', { class: 'card', href: `#/screen/${s.id}` },
+    el('div', { class: 'shot' }, el('img', { src: s.preview || s.image, alt: '', loading: 'lazy' })),
+    el('div', { class: 'title', text: s.title }),
+    el('div', { class: 'meta', text: meta }));
 }
 
-function grouped(list, showGame) {
-  const out = [];
-  const order = DATA.groups.map((g) => g.name).concat('Other');
+/** Screens by group: one grid per group, in the library's order of kinds. */
+function grouped(list, { headings = true } = {}) {
+  const order = DATA.groups.flatMap((g) => g.categories.map((c) => c.id));
+  const groupOrder = DATA.groups.map((g) => g.name).concat('Other');
   const byGroup = new Map();
   for (const s of list) { if (!byGroup.has(s.group)) byGroup.set(s.group, []); byGroup.get(s.group).push(s); }
-  const names = [...byGroup.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  const jump = el('div', { class: 'jump' }, names.map((g) => el('a', { href: '#', text: `${g} (${byGroup.get(g).length})`, onclick: (e) => { e.preventDefault(); document.getElementById('g-' + g).scrollIntoView({ behavior: 'smooth' }); } })));
-  if (names.length > 1) out.push(jump);
+  const names = [...byGroup.keys()].sort((a, b) => groupOrder.indexOf(a) - groupOrder.indexOf(b));
+  const out = [];
+  const slug = (g) => 'g-' + g.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  if (names.length > 1) {
+    out.push(el('nav', { class: 'jump', 'aria-label': 'Kinds of screen' }, names.map((g) => el('button', { text: g,
+      onclick: () => document.getElementById(slug(g)).scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }) }))));
+  }
   for (const g of names) {
-    out.push(el('h2', { id: 'g-' + g, text: g }));
-    const byCat = new Map();
-    for (const s of byGroup.get(g)) { if (!byCat.has(s.categoryName)) byCat.set(s.categoryName, []); byCat.get(s.categoryName).push(s); }
-    for (const [c, items] of byCat) out.push(el('h3', { text: `${c} · ${items.length}` }), el('div', { class: 'grid' }, items.map((s) => card(s, showGame))));
+    const items = [...byGroup.get(g)].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+    if (headings) out.push(el('h2', { id: slug(g), text: g }));
+    out.push(el('div', { class: 'grid' }, items.map((s) => card(s))));
   }
   return out;
 }
 
+// A game's pictures, with stand-ins from its screens when it has none of its own.
+const screensOf = (id) => DATA.screens.filter((s) => s.game === id);
+const when = (s) => s.updated || s.added || '';
+const heroOf = (g) => g.art?.hero || screensOf(g.id)[0]?.image || null;
+const coverOf = (g) => g.art?.cover || g.art?.hero || screensOf(g.id)[0]?.preview || screensOf(g.id)[0]?.image || null;
+// Newest first; screens added the same day keep the order they were added in, latest first.
+const newest = (list) => list.map((s, i) => [s, i]).sort((a, b) => when(b[0]).localeCompare(when(a[0])) || b[1] - a[1]).map(([s]) => s);
+
+function banner(games, { here = false } = {}) {
+  const b = $('#banner');
+  if (!games.length) { b.hidden = true; return b.replaceChildren(); }
+  b.hidden = false;
+  b.classList.toggle('home', !here);
+  let i = 0;
+  const show = () => {
+    const g = games[i];
+    const genre = [...(g.genre || [])].join(' · ');
+    const site = here && g.url && /^https:\/\//.test(g.url) ? el('a', { class: 'btn ghost', href: g.url, target: '_blank', rel: 'noopener', text: 'Website' }) : null;
+    const name = g.art?.logo
+      ? [el('img', { class: 'logo', src: g.art.logo, alt: here ? '' : g.name }), here ? el('h1', { class: 'sr', text: g.name }) : null]
+      : [el(here ? 'h1' : 'p', { class: 'name h1', text: g.name })];
+    b.replaceChildren(
+      heroOf(g) ? el('img', { class: 'bg', src: heroOf(g), alt: '' }) : null,
+      el('div', { class: 'shade' }),
+      el('div', { class: 'inner' }, ...name,
+        genre || !g.own ? el('p', { class: 'genre' }, genre, !g.own ? el('span', { class: 'ref', text: `${genre ? ' · ' : ''}Reference` }) : null) : null,
+        g.description ? el('p', { class: 'blurb', text: g.description }) : null,
+        here ? (site ? el('div', { class: 'actions' }, site) : null)
+             : el('div', { class: 'actions' }, el('a', { class: 'btn primary', href: `#/game/${g.id}`, text: 'See its screens' }))),
+      games.length > 1 ? el('div', { class: 'dots', role: 'group', 'aria-label': 'Games' }, games.map((x, n) =>
+        el('button', { 'aria-label': x.name, 'aria-current': String(n === i), onclick: () => { i = n; show(); b.querySelectorAll('.dots button')[n]?.focus(); } }))) : null);
+  };
+  show();
+}
+
+function coverCard(g) {
+  const pic = coverOf(g);
+  const hasName = Boolean(g.art?.cover);
+  return el('a', { class: 'card cover', href: `#/game/${g.id}` },
+    el('div', { class: 'shot' }, pic ? el('img', { src: pic, alt: '', loading: 'lazy' }) : null,
+      hasName ? null : el('div', { class: 'shade-over' }), hasName ? null : el('div', { class: 'name-over', 'aria-hidden': 'true', text: g.name })),
+    el('div', { class: 'title', text: g.name }),
+    el('div', { class: 'meta', text: [`${g.screens} screen${g.screens === 1 ? '' : 's'}`, ...(g.genre || []).slice(0, 2)].join(' · ') }));
+}
+
+/** A titled row of cards that scrolls sideways, with arrows at its ends. */
+function rail(title, cards, { more, covers = false } = {}) {
+  const track = el('div', { class: `track${covers ? ' covers' : ''}` }, cards);
+  const by = (d) => () => track.scrollBy({ left: d * track.clientWidth * 0.85, behavior: calm() ? 'auto' : 'smooth' });
+  const prev = el('button', { class: 'nav prev', 'aria-label': `Scroll ${title} left`, onclick: by(-1) }, icon('left'));
+  const next = el('button', { class: 'nav next', 'aria-label': `Scroll ${title} right`, onclick: by(1) }, icon('right'));
+  const arrows = () => {
+    prev.hidden = track.scrollLeft < 8;
+    next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+  };
+  track.addEventListener('scroll', arrows, { passive: true });
+  requestAnimationFrame(arrows);
+  return el('section', { class: 'row' },
+    el('div', { class: 'row-head' }, el('h2', { text: title }), more ? el('a', { href: more, text: 'See all' }) : null),
+    el('div', { class: 'rail' }, prev, track, next));
+}
+
 function home() {
+  const m = $('#main'); m.replaceChildren(el('h1', { class: 'sr', text: 'UI Library' }));
+  const own = DATA.games.filter((g) => g.own);
+  const refs = DATA.games.filter((g) => !g.own);
+  const byActivity = (list) => [...list].sort((a, b) => when(newest(screensOf(b.id))[0] || {}).localeCompare(when(newest(screensOf(a.id))[0] || {})));
+  banner(byActivity(own.length ? own : DATA.games));
+  if (!DATA.games.length) {
+    return m.replaceChildren(el('h1', { text: 'UI Library' }), el('p', { class: 'empty', text: 'No screens yet. Add one with: glitchless-ui add <picture> --game <id> --title "…" --category <kind> --description "…"' }));
+  }
+  if (own.length) m.append(rail('Games', byActivity(own).map(coverCard), { covers: true }));
+  m.append(rail('Recently added', newest(DATA.screens).slice(0, 12).map((s) => card(s))));
+  for (const g of DATA.groups) {
+    const list = DATA.screens.filter((s) => s.group === g.name);
+    if (list.length) m.append(rail(g.name, list.map((s) => card(s)), { more: `#/kind/${g.id}` }));
+  }
+  const other = DATA.screens.filter((s) => !DATA.groups.some((g) => g.name === s.group));
+  if (other.length) m.append(rail('Other', other.map((s) => card(s))));
+  if (refs.length) m.append(rail('References', refs.map(coverCard), { covers: true }));
+}
+
+function kind(id) {
+  banner([]);
+  const g = DATA.groups.find((x) => x.id === id);
   const m = $('#main'); m.replaceChildren();
-  m.append(el('h1', { text: 'UI Library' }),
-    el('p', { class: 'lede', text: `${DATA.screens.length} screens from ${DATA.games.length} game${DATA.games.length === 1 ? '' : 's'}: what each screen does, why it is that way, and the code that draws it.` }));
-  if (!DATA.games.length) return m.append(el('p', { class: 'empty', text: 'No screens yet. Add one with: glitchless-ui add <picture> --game <id> --title "…" --category <kind> --description "…"' }));
-  m.append(el('div', { class: 'grid' }, DATA.games.map((g) => {
-    const cover = DATA.screens.find((s) => s.game === g.id);
-    return el('a', { class: 'card gamecard', href: `#/game/${g.id}` },
-      el('div', { class: 'shot' }, cover ? el('img', { src: cover.preview || cover.image, alt: g.name, loading: 'lazy' }) : null),
-      el('div', { class: 'body' }, el('div', { class: 'title', text: g.name }),
-        el('div', { class: 'meta' }, ...(g.genre || []).map((x) => el('span', { class: 'chip', text: x })), g.own ? null : el('span', { class: 'chip coral', text: 'reference' }), el('span', { text: `${g.screens} screens` }))));
-  })));
-  m.append(el('h2', { text: 'Every screen' }), ...grouped(DATA.screens, true));
+  if (!g) return m.append(el('p', { class: 'empty', text: `No kind of screen ${id}.` }));
+  const list = DATA.screens.filter((s) => s.group === g.name);
+  m.append(el('h1', { text: g.name }), el('p', { class: 'lede', text: `${list.length} screen${list.length === 1 ? '' : 's'}` }), ...grouped(list, { headings: false }));
 }
 
 function game(id) {
   const g = DATA.games.find((x) => x.id === id);
   const m = $('#main'); m.replaceChildren();
-  if (!g) return m.append(el('p', { class: 'empty', text: `No game ${id}.` }));
-  const facts = [['Genre', g.genre], ['Style', g.style], ['Platforms', g.platforms], ['Input', g.input], ['Engine', g.engine], ['Resolution', g.resolution]]
+  if (!g) { banner([]); return m.append(el('p', { class: 'empty', text: `No game ${id}.` })); }
+  banner([g], { here: true });
+  const facts = [['Style', g.style], ['Platforms', g.platforms], ['Input', g.input], ['Engine', g.engine], ['Resolution', g.resolution]]
     .filter(([, v]) => v && v.length).flatMap(([k, v]) => [el('b', { text: k }), el('span', { text: Array.isArray(v) ? v.join(', ') : v })]);
-  m.append(...[el('h1', { text: g.name }), g.description ? el('p', { class: 'lede', text: g.description }) : null,
-    g.own ? null : el('div', { class: 'chips' }, el('span', { class: 'chip coral', text: 'Reference: another studio\'s game' })),
+  m.append(...[g.own ? null : el('p', { class: 'ref', text: 'Another studio\'s game, kept for reference.' }),
     facts.length ? el('div', { class: 'facts' }, facts) : null,
-    g.url && /^https:\/\//.test(g.url) ? el('a', { href: g.url, target: '_blank', rel: 'noopener', class: 'btn', text: 'Website ↗' }) : null,
-    ...grouped(DATA.screens.filter((s) => s.game === id), false)].filter(Boolean));
+    ...grouped(screensOf(id))].filter(Boolean));
 }
 
 function results(text) {
+  banner([]);
   const q = words(text).filter((w) => !STOP.has(w));
   const list = DATA.screens.map((s) => [score(s, q), s]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, s]) => s);
   const m = $('#main'); m.replaceChildren(el('h1', { text: `“${text}”` }), el('p', { class: 'lede', text: `${list.length} screen${list.length === 1 ? '' : 's'}` }));
-  m.append(list.length ? el('div', { class: 'grid' }, list.map((s) => card(s, true))) : el('p', { class: 'empty', text: 'Nothing matches. Try the kind of screen: dialogue, shop, level up, card hand.' }));
+  m.append(list.length ? el('div', { class: 'grid' }, list.map((s) => card(s))) : el('p', { class: 'empty', text: 'Nothing matches. Try the kind of screen: dialogue, shop, level up, card hand.' }));
+}
+
+/** A long text cut to a few lines, with Show more when it runs past them. */
+function folded(text, cls) {
+  const p = el('p', { class: `clamp ${cls}`, text });
+  const more = el('button', { class: 'more', text: 'Show more', 'aria-expanded': 'false', hidden: '', onclick: () => {
+    const open = p.classList.toggle('open');
+    more.textContent = open ? 'Show less' : 'Show more';
+    more.setAttribute('aria-expanded', String(open));
+  } });
+  requestAnimationFrame(() => { more.hidden = p.scrollHeight <= p.clientHeight + 2; });
+  return [p, more];
+}
+
+/**
+ * What to paste into another chat. From the user's own library it asks their agent to fetch the screen by id;
+ * on an exported site, where visitors don't have the library, it carries the picture's address and the words.
+ */
+function promptFor(s) {
+  if (!DATA.site) return `Use the glitchless-ui skill to get the "${s.title}" screen from ${s.gameName} (id ${s.id}). Look at its picture and read how it works, then make one like it here.`;
+  return [`Make a game screen like "${s.title}" from ${s.gameName}.`, `Picture: ${new URL(s.image, location.href).href}`,
+    s.description ? `How it works: ${s.description}` : '', s.notes ? `Design notes: ${s.notes}` : '',
+    'Look at the picture first. Take its layout and behaviour, and use this project\'s own art, names and colours.'].filter(Boolean).join('\n\n');
 }
 
 let current = null;
+let browse = [];        // ids of the screens the open one was picked from, for ‹ and ›
+let opener = null;      // the card it was opened from, which gets focus back on Close
+let cameFromPage = false; // opened by a card on this page, so Close can go back in history
 function screen(id) {
   const s = DATA.screens.find((x) => x.id === id);
-  if (!s) return;
+  if (!s) return false;
   current = s;
   $('#big').src = s.image; $('#big').alt = s.title; $('#full').href = s.image;
-  const sec = (label, body) => body ? el('div', { class: 'sec' }, el('h3', { text: label }), body) : null;
-  const copy = el('button', { class: 'btn', text: 'Copy', onclick: () => navigator.clipboard?.writeText(s.id).then(() => { copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy', 1200); }) });
-  $('#detail').replaceChildren(
-    el('h1', { text: s.title }),
-    el('div', { class: 'chips' }, el('a', { class: 'chip', href: `#/game/${s.game}`, text: s.gameName }), el('span', { class: 'chip mint', text: s.categoryName }), el('span', { class: 'chip', text: `${s.width}×${s.height}` })),
-    sec('What it is', s.description ? el('p', { text: s.description }) : null),
-    sec('Notes', s.notes ? el('p', { text: s.notes }) : null),
-    sec('Tags', s.tags.length ? el('div', { class: 'chips' }, s.tags.map((t) => el('span', { class: 'chip', text: t }))) : null),
-    sec('Code', s.code.length ? el('ul', { class: 'code' }, s.code.map((c) => el('li', {}, el('code', { text: c.path }), c.what ? ` · ${c.what}` : ''))) : null),
-    el('div', { class: 'idrow' }, el('code', { text: s.id }), copy),
-    el('p', { class: 'lede', style: 'margin-top:10px;font-size:13px', text: `Agents: glitchless-ui show ${s.id}` }));
+  const ask = el('textarea', { rows: 1, 'aria-label': 'Prompt for another chat', spellcheck: 'false' });
+  ask.value = promptFor(s);
+  const fit = () => { ask.style.height = 'auto'; ask.style.height = `${ask.scrollHeight + 2}px`; };
+  ask.addEventListener('input', fit);
+  const status = el('p', { class: 'status', role: 'status' });
+  // The clipboard API first; where a browser refuses it, copy the selected prompt the old way.
+  const copy = el('button', { class: 'btn primary', text: 'Copy prompt', onclick: async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(ask.value); ok = true; } catch {
+      ask.focus(); ask.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+    }
+    status.textContent = ok ? '' : 'Your browser blocked copying. The prompt is selected: copy it from there.';
+    if (ok) { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy prompt'; }, 1600); }
+  } });
+  $('#detail').replaceChildren(...[
+    el('h1', { id: 'view-title', tabindex: '-1', text: s.title }),
+    el('p', { class: 'meta' }, el('a', { href: `#/game/${s.game}`, text: s.gameName }), ` · ${s.categoryName}`),
+    el('div', { class: 'prompt' }, ask, copy, status),
+    ...(s.description ? folded(s.description, 'desc') : []),
+    s.notes ? el('h2', { class: 'h3', text: 'Design notes' }) : null,
+    ...(s.notes ? folded(s.notes, 'notes') : []),
+    s.tags.length ? el('div', { class: 'tags', text: s.tags.join(' · ') }) : null,
+  ].filter(Boolean));
+  requestAnimationFrame(fit);
+  const opening = !$('#view').classList.contains('open');
   $('#view').classList.add('open');
+  document.documentElement.classList.add('lock');
+  for (const n of [$('#top'), $('#banner'), $('#main')]) n.inert = true;
+  if (opening || !$('#view').contains(document.activeElement) || document.activeElement === document.body) $('#view-title').focus();
+  $('#detail').scrollTop = 0;
   document.title = `${s.title} · UI Library`;
+  return true;
+}
+function closeView() {
+  if (!$('#view').classList.contains('open')) return;
+  const id = current?.id;
+  $('#view').classList.remove('open');
+  document.documentElement.classList.remove('lock');
+  for (const n of [$('#top'), $('#banner'), $('#main')]) n.inert = false;
+  current = null;
+  // The card it was opened from, or the screen last shown in that card's row or page.
+  const scope = opener?.isConnected ? (opener.closest('.track') || $('#main')) : $('#main');
+  const back = id && [...scope.querySelectorAll('a.card')].find((a) => a.getAttribute('href') === `#/screen/${id}`);
+  if (back) back.focus();
 }
 function step(d) {
   if (!current) return;
-  const list = DATA.screens.filter((x) => x.game === current.game);
-  const i = list.indexOf(current);
-  location.hash = `#/screen/${list[(i + d + list.length) % list.length].id}`;
+  const list = browse.includes(current.id) ? browse : screensOf(current.game).map((x) => x.id);
+  const i = list.indexOf(current.id);
+  location.replace(`#/screen/${list[(i + d + list.length) % list.length]}`);
 }
+// Remember the list a screen was opened from: its row, or the page's grids.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a.card[href^="#/screen/"]');
+  if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const scope = a.closest('.track') || $('#main');
+  opener = a; cameFromPage = true;
+  browse = [...new Set([...scope.querySelectorAll('a.card[href^="#/screen/"]')].map((x) => x.getAttribute('href').slice('#/screen/'.length)))];
+});
+
 let behind = '#/';
+let shown = null;
 function route() {
   const h = decodeURIComponent(location.hash || '#/');
   if (h.startsWith('#/screen/')) {
-    if (!$('#main').childElementCount) home();
-    return screen(h.slice('#/screen/'.length));
+    if (!$('#main').childElementCount) { home(); shown = '#/'; }
+    if (screen(h.slice('#/screen/'.length))) return;
   }
-  $('#view').classList.remove('open'); current = null; behind = h; document.title = 'UI Library · Glitchless';
+  const reopened = $('#view').classList.contains('open') && h === shown && $('#main').childElementCount;
+  closeView(); cameFromPage = false; behind = h; document.title = 'UI Library · Glitchless';
+  if (reopened) return;
+  if (h !== shown) window.scrollTo(0, 0);
+  shown = h;
   for (const a of document.querySelectorAll('nav.games a')) a.classList.toggle('on', a.getAttribute('href') === h);
-  if (h.startsWith('#/game/')) { $('#q').value = ''; return game(h.slice('#/game/'.length)); }
-  if (h.startsWith('#/search/')) { $('#q').value = h.slice('#/search/'.length); return results($('#q').value); }
-  if (document.activeElement !== $('#q')) $('#q').value = '';
+  const q = $('#q');
+  if (h.startsWith('#/search/')) {
+    const v = h.slice('#/search/'.length);
+    if (document.activeElement !== q || q.value.trim() !== v) q.value = v;
+    return results(v);
+  }
+  if (document.activeElement !== q) q.value = '';
+  if (h.startsWith('#/game/')) return game(h.slice('#/game/'.length));
+  if (h.startsWith('#/kind/')) return kind(h.slice('#/kind/'.length));
   home();
 }
-$('#close').onclick = () => { location.hash = behind; };
+// Close goes back to the page the screen was opened from, so Back afterwards doesn't reopen it.
+$('#close').onclick = () => { if (cameFromPage) history.back(); else location.replace(behind); };
 $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 document.addEventListener('keydown', (e) => {
-  if (!current) { if (e.key === '/' && document.activeElement !== $('#q')) { e.preventDefault(); $('#q').focus(); } return; }
-  if (e.key === 'Escape') location.hash = behind; else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  const typingInto = e.target.closest?.('input, textarea');
+  if (!current) { if (e.key === '/' && !typingInto) { e.preventDefault(); $('#q').focus(); } return; }
+  if (e.key === 'Escape') { e.preventDefault(); $('#close').click(); return; }
+  if (typingInto || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
 });
+// Search as you type: the first change makes a history entry, the rest replace it.
 let typing;
-$('#q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { const v = $('#q').value.trim(); location.hash = v ? `#/search/${encodeURIComponent(v)}` : '#/'; }, 180); });
+$('#q').addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(() => {
+    const v = $('#q').value.trim();
+    const target = v ? `#/search/${encodeURIComponent(v)}` : '#/';
+    if (location.hash.startsWith('#/search/')) location.replace(target); else location.hash = target;
+  }, 180);
+});
 window.addEventListener('hashchange', route);
 
 fetch('library.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
   DATA = d;
   for (const g of d.groups) for (const c of g.categories) CAT.set(c.id, c);
   $('#gamenav').replaceChildren(...d.games.map((g) => el('a', { href: `#/game/${g.id}`, text: g.name.split(':')[0] })));
+  $('#gamenav').hidden = d.games.length < 2;
   route();
-}).catch(() => { $('#main').replaceChildren(el('p', { class: 'empty', text: 'Could not read library.json.' })); });
+}).catch(() => { $('#main').replaceChildren(el('p', { class: 'empty', text: 'The library didn\'t load. Open this page from a web server, or run glitchless-ui serve.' })); });
 </script>
 </body>
 </html>

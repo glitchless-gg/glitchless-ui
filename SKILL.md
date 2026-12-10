@@ -28,14 +28,18 @@ When the `glitchless-ui` MCP server is connected, its tools do the same and show
    the project you are in. Don't copy another game's art.
 4. Tell the user which screen you used (its id) and show them the picture if they haven't seen it.
 
+**A prompt that names a screen by its id** (pasted from the library's page, such as `id my-tactics/talking-scene`):
+skip the search and fetch it directly with `glitchless-ui show <id>` or `ui_get`, then go on from step 2.
+
 `glitchless-ui games` lists the games and how many screens of each kind they have; `glitchless-ui categories`
 lists the kinds of screen. Nothing found? Say so, and offer to add the screen.
 
 ## Add a screen
 
 1. **Capture it at the game's real size**, as players see it: the game's own capture tool or a screenshot
-   of the running game. One state per picture. Keep spoilers and unreleased story out unless the user says
-   otherwise.
+   of the running game. One state per picture. Keep spoilers out unless the user says otherwise: a spoiler is
+   story (a late plot turn, who dies or betrays, a character who joins late, a late chapter's name), not a
+   mechanic. Naming a system the screen shows (a class change, a forge, a second shop) is fine.
 2. **Look at it**, then read the code that draws it, so every sentence is true.
 3. Add it:
    ```bash
@@ -48,8 +52,14 @@ lists the kinds of screen. Nothing found? Say so, and offer to add the screen.
    ```
    Or `ui_add` with the same fields. A new game id makes the game; set its details once:
    `glitchless-ui game my-game --name "My Game" --genre "tactics RPG" --style "pixel art" --platforms "PC,Steam Deck" --input "gamepad" --repo /path/to/repo`.
+   Give it its art for the library's home page if the project has store art: `--cover` (a 16:9 capsule with the
+   name), `--hero` (a wide picture with no words) and `--logo` (the name on a clear background).
 4. **Check it:** `glitchless-ui search <words> --game my-game` finds it, and the preview looks right.
 
+The library shows off UI, so write about the screen, and choose for yourself what to put in:
+- **The screen first.** Explain a game feature only as far as the screen needs it: a forecast needs what its
+  numbers mean, but a shop doesn't need the economy behind its prices. If a sentence is about the game rather
+  than the screen, leave it out.
 - **Title:** the kind of screen, a colon, then what sets it apart.
 - **Description:** facts a builder needs: where each part sits (as shares of the screen), what it shows, how it
   responds, its controls. Plain sentences, no marketing.
@@ -65,7 +75,8 @@ capture replaces every picture and keeps the words.
 ## Browse and share
 
 - `glitchless-ui serve` shows the library at http://localhost:8792: every game, its screens grouped by kind,
-  search, and each screen's description, notes and code.
+  search, and each screen's description and notes. Each screen has a Copy prompt button for pasting into another
+  chat.
 - `glitchless-ui export <dir>` writes the same page as static files with only the user's own games, ready to
   host. Ask before publishing it anywhere.
 

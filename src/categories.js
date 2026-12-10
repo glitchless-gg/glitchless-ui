@@ -34,6 +34,7 @@ export const GROUPS = [
       { id: 'battle-scene', name: 'Battle scene', words: ['battle animation', 'combat scene', 'cut-in', 'attack animation'] },
       { id: 'turn-banner', name: 'Turn and phase banner', words: ['banner', 'player phase', 'enemy phase', 'turn start', 'round'] },
       { id: 'objective', name: 'Objective and briefing', words: ['objective', 'mission', 'briefing', 'goal', 'win condition'] },
+      { id: 'prep', name: 'Battle preparation', words: ['prep', 'preparation', 'formation', 'deploy', 'camp', 'base', 'hub'] },
     ],
   },
   {
@@ -62,7 +63,6 @@ export const GROUPS = [
       { id: 'map-node', name: 'Map point', words: ['node', 'location card', 'place', 'map point', 'destination'] },
       { id: 'minimap', name: 'Minimap', words: ['minimap', 'radar', 'compass'] },
       { id: 'place-name', name: 'Place name', words: ['place name', 'area name', 'location title', 'region name'] },
-      { id: 'prep', name: 'Preparation', words: ['prep', 'preparation', 'formation', 'deploy', 'camp', 'base', 'hub'] },
     ],
   },
   {

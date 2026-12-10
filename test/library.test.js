@@ -90,3 +90,17 @@ test('export holds only the user\'s own games unless asked, and no local paths',
   assert.ok(fs.existsSync(path.join(out, 'index.html')));
   assert.equal(exportSite(lib, tempLibrary(t), { all: true }).games, 2);
 });
+
+test('a game keeps its cover, hero and logo, and export carries them', (t) => {
+  const { lib, shots } = seed(t);
+  setGame(lib, 'star-game', { cover: picture(shots, 'cover.png', 640, 360), hero: picture(shots, 'hero.png', 1600, 500) });
+  const g = setGame(lib, 'star-game', { logo: picture(shots, 'logo.png', 400, 160, { alpha: true }) });
+  assert.deepEqual(g.art, { cover: 'art/cover.png', hero: 'art/hero.png', logo: 'art/logo.png' });
+  assert.throws(() => setGame(lib, 'star-game', { cover: path.join(shots, 'missing.png') }), Problem);
+  const out = tempLibrary(t);
+  exportSite(lib, out);
+  const data = JSON.parse(fs.readFileSync(path.join(out, 'library.json'), 'utf8'));
+  const art = data.games.find((x) => x.id === 'star-game').art;
+  assert.equal(art.hero, 'pic/star-game/art/hero.png');
+  for (const rel of Object.values(art)) assert.ok(fs.existsSync(path.join(out, rel)), rel);
+});

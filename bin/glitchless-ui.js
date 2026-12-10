@@ -21,6 +21,8 @@ const HELP = `glitchless-ui ${PKG.version}: a library of your games' screens, fo
   glitchless-ui remove <game>/<screen>          (its files go to the library's .trash)
   glitchless-ui game <id> [--name] [--description] [--own | --reference] [--repo DIR]
                     [--genre a,b] [--style a,b] [--platforms a,b] [--input a,b] [--engine] [--resolution] [--url] [--year]
+                    [--cover PIC] [--hero PIC] [--logo PIC]   its art for the home page: a 16:9 card with its
+                    name, a wide picture with no words, and its name on a clear background
   glitchless-ui import <folder> --map <map.json> [--game G] [--commit SHA]
   glitchless-ui games [--json]                  the games, and how many screens of each kind
   glitchless-ui categories [--json]             the kinds of screen
@@ -98,6 +100,7 @@ async function main() {
     case 'game': {
       if (!rest[0]) throw new Problem('Which game? glitchless-ui game <id> --name "..."');
       const own = args.reference ? false : args.own ? true : undefined;
+      for (const kind of ['cover', 'hero', 'logo']) if (args[kind]) args[kind] = path.resolve(args[kind]);
       const g = setGame(library, rest[0], { ...args, own });
       return out(args.json ? g : `${g.id}: ${g.name}${g.own === false ? ' (reference)' : ''}`);
     }
@@ -118,6 +121,7 @@ async function main() {
       const map = JSON.parse(fs.readFileSync(args.map, 'utf8'));
       if (map.game?.repo && !path.isAbsolute(map.game.repo)) map.game.repo = path.resolve(path.dirname(path.resolve(args.map)), map.game.repo);
       if (args.commit) map.source = { ...(map.source || {}), commit: args.commit };
+      for (const kind of ['cover', 'hero', 'logo']) if (map.game?.[kind] && !path.isAbsolute(map.game[kind])) map.game[kind] = path.resolve(path.dirname(path.resolve(args.map)), map.game[kind]);
       const r = importFolder(library, path.resolve(rest[0]), map, args.game);
       if (args.json) return out(r);
       out(`${r.game}: ${r.added.length} screens added or updated.`);

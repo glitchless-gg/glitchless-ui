@@ -14,6 +14,16 @@ npx glitchless-ui search talking scene in my tactics
 npx glitchless-ui serve                     # browse it at http://localhost:8792
 ```
 
+The site opens on your games: a banner with each game's art and logo, then rows to scroll sideways, one per
+kind of screen (story, battle, cards, world, shops, menus). Give a game its art with
+`glitchless-ui game my-tactics --cover capsule.jpg --hero wide.jpg --logo logo.png`: the cover is a 16:9 card with
+its name (a store capsule), the hero a wide picture with no words, the logo its name on a clear background.
+
+Open a screen and press **Copy prompt**: it copies a request you can paste into another chat, such as
+`Use the glitchless-ui skill to get the "Talking scene: ..." screen from My Tactics (id my-tactics/talking-scene).
+Look at its picture and read how it works, then make one like it here.` The agent there finds the screen by its
+id, sees the picture and reads the code it lists. Edit the prompt before copying to ask for something else.
+
 ```text
 1 match:
 
@@ -63,7 +73,7 @@ Then, in any project: "find the talking scene in my-tactics and build one like i
 | `add <picture> --game G --title T --category C --description D [--notes N] [--tags a,b] [--code path[:what]]... [--id I] [--replace]` | Save a screen (PNG, JPEG, GIF or WebP) |
 | `update <game>/<screen> [--title] [--category] [--description] [--notes] [--tags] [--code]...` | Change its words |
 | `remove <game>/<screen>` | Take it out; its files go to the library's `.trash` |
-| `game <id> [--name] [--description] [--own \| --reference] [--repo DIR] [--genre a,b] [--style a,b] [--platforms a,b] [--input a,b] [--engine] [--resolution] [--url] [--year]` | Describe a game |
+| `game <id> [--name] [--description] [--own \| --reference] [--repo DIR] [--genre a,b] [--style a,b] [--platforms a,b] [--input a,b] [--engine] [--resolution] [--url] [--year] [--cover PIC] [--hero PIC] [--logo PIC]` | Describe a game, and give it its art |
 | `import <folder> --map <map.json> [--game G] [--commit SHA]` | Add every capture the map names |
 | `games`, `categories` | What the library holds, and the kinds of screen |
 | `serve [--port 8792]` | The library as a site on this computer |
@@ -77,8 +87,8 @@ Then, in any project: "find the talking scene in my-tactics and build one like i
 
 Screens are grouped by what they are for: title and menus, story and dialogue (dialogue, dialogue choice, event
 picture, chapter card, text log), battle (HUD, unit info, forecast, action menu, targeting, battle scene, turn
-banner, objective), cards (hand, deck builder, reward, inspect), units (roster, stats, equipment, skills, level
-up, promotion, relationships, joining), world (world map, map node, minimap, place name, preparations), shops and
+banner, objective, preparation), cards (hand, deck builder, reward, inspect), units (roster, stats, equipment, skills, level
+up, promotion, relationships, joining), world (world map, map node, minimap, place name), shops and
 items, results, guidance (tutorial, tip, notification, confirm) and meta (leaderboard, achievements, modes, save
 and load, credits). `glitchless-ui categories` lists the ids. Search knows their everyday names, so "talking",
 "conversation" and "visual novel" all find dialogue.
@@ -117,6 +127,7 @@ shot never slips in. A relative `repo` is read from the map's folder.
   games/<game>/game.json            name, own or reference, genre, style, platforms, input, engine, repo
   games/<game>/screens.json         the screens: id, title, category, description, notes, tags, code, size, source
   games/<game>/screens/<id>.png     the picture, and <id>.preview.png (960 px wide)
+  games/<game>/art/                 cover, hero and logo
   .trash/                           what `remove` took out
 ```
 
@@ -133,4 +144,5 @@ const { results } = search(undefined, { query: 'level up', limit: 3 });
 
 ## License
 
-MIT
+MIT. The browse page's fonts, Outfit and Inter, come with it in `ui/fonts` under the SIL Open Font License 1.1
+(`ui/fonts/OFL-*.txt`).

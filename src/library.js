@@ -4,6 +4,7 @@
 //   <library>/games/<game>/game.json        the game: name, genre, style, platforms, whose it is
 //   <library>/games/<game>/screens.json     { "screens": [ ...entries ] }
 //   <library>/games/<game>/screens/         the pictures, and a .preview.png beside each PNG
+//   <library>/games/<game>/art/             the game's cover, hero and logo pictures
 //   <library>/.trash/                       what `remove` took out
 //
 // The library is $GLITCHLESS_UI_LIBRARY, or ~/.glitchless-ui. One library holds all of a person's games,
@@ -86,6 +87,36 @@ export function setGame(root, id, fields = {}) {
   writeJson(file, game);
   const screens = path.join(root, 'games', id, 'screens.json');
   if (!fs.existsSync(screens)) writeJson(screens, { screens: [] });
+  let result = game;
+  for (const kind of ART_KINDS) if (fields[kind]) result = setGameArt(root, id, kind, String(fields[kind]));
+  return result;
+}
+
+/**
+ * The game's own pictures, shown on the library's home page: `cover`, a card with its name (a store capsule,
+ * about 16:9); `hero`, a wide picture with no words (the banner); `logo`, its name on a clear background,
+ * laid over the hero.
+ */
+export const ART_KINDS = ['cover', 'hero', 'logo'];
+
+export function setGameArt(root, id, kind, file) {
+  root = libraryPath(root);
+  if (!ART_KINDS.includes(kind)) throw new Problem(`A game's art is its ${ART_KINDS.join(', ')}.`);
+  if (!file || !fs.existsSync(file)) throw new Problem(`No picture at ${file}.`);
+  const buf = fs.readFileSync(file);
+  const info = imageInfo(buf);
+  if (!info) throw new Problem(`${file} is not a PNG, JPEG, GIF or WebP picture.`);
+  id = slug(id);
+  const gameFile = path.join(root, 'games', id, 'game.json');
+  if (!fs.existsSync(gameFile)) setGame(root, id);
+  const dir = path.join(root, 'games', id, 'art');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (f.startsWith(`${kind}.`)) fs.rmSync(path.join(dir, f));
+  const rel = `art/${kind}${{ png: '.png', jpeg: '.jpg', gif: '.gif', webp: '.webp' }[info.type]}`;
+  fs.writeFileSync(path.join(root, 'games', id, rel), buf);
+  const game = readJson(gameFile, { id, name: id, own: true });
+  game.art = { ...(game.art || {}), [kind]: rel };
+  writeJson(gameFile, game);
   return game;
 }
 

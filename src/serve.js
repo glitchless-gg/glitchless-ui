@@ -15,12 +15,14 @@ import { GROUPS } from './categories.js';
 
 export const UI_PORT = 8792;
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'ui');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 /** What the page reads: games, kinds of screen and screens, with picture URLs instead of paths. */
 export function pageData(library, { ownOnly = false, forExport = false } = {}) {
   const lib = openLibrary(library);
-  const games = listGames(library).filter((g) => !ownOnly || g.own).map(({ repo, ...g }) => g);
+  const games = listGames(library).filter((g) => !ownOnly || g.own).map(({ repo, art, ...g }) => ({
+    ...g, art: Object.fromEntries(Object.entries(art || {}).map(([kind, rel]) => [kind, `pic/${g.id}/${rel}`])),
+  }));
   const keep = new Set(games.map((g) => g.id));
   const screens = [];
   for (const [gameId, { screens: list }] of lib.games) {
@@ -31,13 +33,13 @@ export function pageData(library, { ownOnly = false, forExport = false } = {}) {
         id: r.id, game: r.game, gameName: r.gameName, own: r.own, title: r.title, category: r.category,
         categoryName: r.categoryName, group: r.group, description: r.description, notes: r.notes, tags: r.tags,
         width: r.width, height: r.height, added: r.added,
-        code: r.code.map(({ path: p, what }) => ({ path: p, ...(what ? { what } : {}) })),
         image: `pic/${gameId}/${s.image}`, preview: s.preview ? `pic/${gameId}/${s.preview}` : null,
         ...(forExport ? {} : { source: r.source }),
       });
     }
   }
-  return { generated: new Date().toISOString(), groups: GROUPS.map((g) => ({ id: g.id, name: g.name, categories: g.categories.map(({ id, name, words }) => ({ id, name, words })) })), games, screens };
+  // site: an exported copy, whose visitors don't have the library, so its page copies a prompt that stands alone.
+  return { generated: new Date().toISOString(), ...(forExport ? { site: true } : {}), groups: GROUPS.map((g) => ({ id: g.id, name: g.name, categories: g.categories.map(({ id, name, words }) => ({ id, name, words })) })), games, screens };
 }
 
 export function serve({ library, port = UI_PORT }) {
@@ -65,8 +67,17 @@ function sendFile(res, base, rel) {
   if (!file.startsWith(path.resolve(base) + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404); return res.end('Not found');
   }
-  res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+  // no-cache: a page or picture replaced in the library shows on the next load.
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-cache' });
   fs.createReadStream(file).pipe(res);
+}
+
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true });
+  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    const a = path.join(from, e.name), b = path.join(to, e.name);
+    if (e.isDirectory()) copyDir(a, b); else fs.copyFileSync(a, b);
+  }
 }
 
 /** The page and the pictures as static files in `dir`. Only the user's own games unless `all`. */
@@ -74,17 +85,15 @@ export function exportSite(library, dir, { all = false } = {}) {
   const root = libraryPath(library);
   const data = pageData(root, { ownOnly: !all, forExport: true });
   fs.mkdirSync(dir, { recursive: true });
-  for (const f of fs.readdirSync(ASSETS)) fs.copyFileSync(path.join(ASSETS, f), path.join(dir, f));
+  copyDir(ASSETS, dir);
   let files = 0;
-  for (const s of data.screens) {
-    for (const rel of [s.image, s.preview]) {
-      if (!rel) continue;
-      const from = path.join(root, 'games', rel.slice('pic/'.length));
-      const to = path.join(dir, rel);
-      fs.mkdirSync(path.dirname(to), { recursive: true });
-      fs.copyFileSync(from, to);
-      files++;
-    }
+  const pictures = [...data.screens.flatMap((s) => [s.image, s.preview]), ...data.games.flatMap((g) => Object.values(g.art))];
+  for (const rel of pictures) {
+    if (!rel) continue;
+    const to = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(path.join(root, 'games', rel.slice('pic/'.length)), to);
+    files++;
   }
   fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(data, null, 2));
   return { dir: path.resolve(dir), games: data.games.length, screens: data.screens.length, pictures: files, leftOut: all ? 0 : listGames(root).filter((g) => !g.own).map((g) => g.id) };
