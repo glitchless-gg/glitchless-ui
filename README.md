@@ -23,19 +23,22 @@ outside this folder, by pasting this.
 
 1. Check Node: `node --version` has to say 20 or newer. If it is older or missing, stop and tell me.
 
-2. Install the command for my user: `npm install -g github:glitchless-gg/glitchless-ui`. If
-   `command -v glitchless-ui` already finds one, tell me where and ask before replacing it. Then run
-   `glitchless-ui where` (the library's folder, ~/.glitchless-ui unless I set GLITCHLESS_UI_LIBRARY)
-   and `glitchless-ui games`. If the install fails for permissions, tell me; do not use sudo.
+2. Install the command for my user. First run `command -v glitchless-ui`: if it finds one, tell me
+   where and ask before replacing it. Then `npm install -g github:glitchless-gg/glitchless-ui`, and
+   run `glitchless-ui where` (the library's folder, ~/.glitchless-ui unless I set
+   GLITCHLESS_UI_LIBRARY) and `glitchless-ui games`. If your sandbox blocks a step, ask me to approve
+   it. If the install fails for permissions, tell me. Never use sudo.
 
 3. Connect yourself to its MCP server for all my projects, not just this one: a stdio server named
-   glitchless-ui that runs `glitchless-ui mcp`. If your tool starts servers without my shell's PATH,
-   use the full path `command -v glitchless-ui` prints. If a server with that name is already there,
-   keep it and tell me.
-   - Claude Code: `claude mcp add --scope user glitchless-ui -- glitchless-ui mcp`
-   - Codex: `codex mcp add glitchless-ui -- glitchless-ui mcp`
-   - Cursor: under "mcpServers" in ~/.cursor/mcp.json,
-     "glitchless-ui": { "command": "glitchless-ui", "args": ["mcp"] }
+   glitchless-ui that runs `<node> <script> mcp`, where <node> is what `command -v node` prints and
+   <script> is `$(npm root -g)/glitchless-ui/bin/glitchless-ui.js`, both as full paths (some tools
+   start servers without my shell's PATH, and then neither `glitchless-ui` nor `node` is found). If
+   a server with that name is already there, keep it and tell me.
+   - Claude Code: `claude mcp add --scope user glitchless-ui -- <node> <script> mcp`
+   - Codex: `codex mcp add glitchless-ui -- <node> <script> mcp`
+   - Cursor: in ~/.cursor/mcp.json, under "mcpServers", add
+     "glitchless-ui": { "command": "<node>", "args": ["<script>", "mcp"] }. Create the file if it is
+     missing, and keep the servers already in it.
    - Any other tool: the way it adds a server for every project.
 
 4. Add the skill. Copy SKILL.md from the installed package (`$(npm root -g)/glitchless-ui/SKILL.md`)
