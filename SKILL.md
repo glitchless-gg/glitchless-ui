@@ -8,7 +8,7 @@ description: Look up and save game UI screens in the user's glitchless-ui librar
 `glitchless-ui` keeps a library of game screens: one picture per screen with its title, kind of screen,
 description, notes, tags and the code that draws it. One library holds all of the user's games, so an agent in
 one project can open a screen from another and port it. Run `glitchless-ui <command>` (Node 20+); when it isn't
-installed, `npx -y glitchless-ui <command>`. `glitchless-ui help` lists every command.
+installed, install it with `npm install -g github:glitchless-gg/glitchless-ui`. `glitchless-ui help` lists every command.
 
 When the `glitchless-ui` MCP server is connected, its tools do the same and show the pictures in the chat:
 `ui_search`, `ui_get`, `ui_games`, `ui_add`, `ui_update`.

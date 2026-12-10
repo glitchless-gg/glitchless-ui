@@ -5,14 +5,55 @@ description of how it works, design notes, tags and the code files that draw it.
 agent working on your next game find "the talking scene from my last game", see the picture and read the code
 behind it.
 
-```bash
-npx glitchless-ui add capture.png --game my-tactics --category dialogue \
-  --title "Talking scene: two portraits, the speaker lit" \
-  --description "Two portraits face each other above a text box; the listener is greyed." \
-  --code "src/ui/DialoguePanel.gd:the panel"
-npx glitchless-ui search talking scene in my tactics
-npx glitchless-ui serve                     # browse it at http://localhost:8792
+## Set it up with your coding agent
+
+Open your game's folder in Claude Code, Codex, Cursor or another coding agent and paste the prompt below. The
+agent installs the `glitchless-ui` command from this repo, connects itself to the library's MCP server for all
+your projects, adds the skill to the folder it loads skills from, and offers to add this game's screens. Those
+changes are outside the game's folder: the command is installed for your user, and the library lives in
+`~/.glitchless-ui`. Nothing leaves your computer.
+
+<!-- setup-prompt:start -->
+```text
+Set up glitchless-ui for me. It keeps a library of my games' screens on this computer: a screenshot of
+each screen with what it is, how it works, design notes, tags and the code files that draw it. You and
+my other coding agents can then search it ("the shop from my last game"), see the picture and read the
+code before building one like it. Nothing leaves this computer. I am asking for the changes below,
+outside this folder, by pasting this.
+
+1. Check Node: `node --version` has to say 20 or newer. If it is older or missing, stop and tell me.
+
+2. Install the command for my user: `npm install -g github:glitchless-gg/glitchless-ui`. Then run
+   `glitchless-ui where` (the library's folder, ~/.glitchless-ui unless I set GLITCHLESS_UI_LIBRARY)
+   and `glitchless-ui games`. If the install fails for permissions, tell me; do not use sudo.
+
+3. Connect yourself to its MCP server for all my projects, not just this one. The server is the
+   command `glitchless-ui mcp` over stdio. In Claude Code:
+   `claude mcp add --scope user glitchless-ui -- glitchless-ui mcp`. In any other tool, add a stdio
+   server named glitchless-ui running `glitchless-ui mcp`, the way your tool adds one for every
+   project.
+
+4. Add the skill. Copy SKILL.md from the installed package (`$(npm root -g)/glitchless-ui/SKILL.md`)
+   into the folder you load skills from for every project, as glitchless-ui/SKILL.md (in Claude
+   Code: ~/.claude/skills/glitchless-ui/SKILL.md). If your tool has no skills, tell me, and read
+   that file now instead.
+
+5. If your tool has to restart to load a new MCP server or skill, tell me to restart it.
+
+6. If this folder is a game, read the skill, then offer to add the game: its details with
+   `glitchless-ui game <id>` (name, genre, engine, platforms, input, and --repo set to this folder)
+   and a first few screens. Ask me which screens first, and capture nothing I have not agreed to.
+   Keep story spoilers out.
+
+7. Tell me what you did: where the command and the library are, how you connected yourself, where
+   the skill went, what is left for me (a restart), and that `glitchless-ui serve` shows the library
+   as a site at http://localhost:8792.
 ```
+<!-- setup-prompt:end -->
+
+To update it later, run the install line again; the library keeps its screens.
+
+## What it looks like
 
 The site opens on your games: a banner with each game's art and logo, then rows to scroll sideways, one per
 kind of screen (story, battle, cards, world, shops, menus). Give a game its art with
@@ -47,20 +88,33 @@ Preview: /home/you/.glitchless-ui/games/my-tactics/screens/talking-scene-two-por
   out other studios' games you keep for reference.
 - **No dependencies.** Node 20+ and nothing else.
 
-## Connect your agent
+## Set it up by hand
 
 The MCP server gives an agent five tools: `ui_search` (results, with the top pictures shown), `ui_get`,
 `ui_games`, `ui_add` and `ui_update`.
 
 ```bash
-claude mcp add --scope user glitchless-ui -- npx -y glitchless-ui mcp      # Claude Code
+npm install -g github:glitchless-gg/glitchless-ui                     # the command, for your user
+claude mcp add --scope user glitchless-ui -- glitchless-ui mcp         # Claude Code
 ```
 
-Other clients (Codex, Cursor, ...): add `npx -y glitchless-ui mcp` as a stdio server.
+Other clients (Codex, Cursor, ...): add `glitchless-ui mcp` as a stdio server.
 
 The skill ([SKILL.md](SKILL.md)) tells the agent when to look a screen up, to look at the picture and read the
 code before porting it, and how to describe a new screen so the entry is worth finding. Copy it into your agent's
-skills folder, for example `~/.claude/skills/glitchless-ui/SKILL.md`.
+skills folder, for example `~/.claude/skills/glitchless-ui/SKILL.md`; the installed copy is at
+`$(npm root -g)/glitchless-ui/SKILL.md`.
+
+Then add a screen and look:
+
+```bash
+glitchless-ui add capture.png --game my-tactics --category dialogue \
+  --title "Talking scene: two portraits, the speaker lit" \
+  --description "Two portraits face each other above a text box; the listener is greyed." \
+  --code "src/ui/DialoguePanel.gd:the panel"
+glitchless-ui search talking scene in my tactics
+glitchless-ui serve                         # browse it at http://localhost:8792
+```
 
 Then, in any project: "find the talking scene in my-tactics and build one like it here".
 
