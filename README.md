@@ -65,6 +65,8 @@ To update it later, run the install line again; the library keeps its screens.
 
 ## What it looks like
 
+![The glitchless-ui site: a banner with a game's art and logo, a row of game covers, and a row of results screens from three games](https://raw.githubusercontent.com/glitchless-gg/glitchless-ui/main/docs/browse.jpg)
+
 The site opens on your games: a banner with each game's art and logo, then rows to scroll sideways, one per
 kind of screen (story, battle, cards, world, shops, menus). Give a game its art with
 `glitchless-ui game my-tactics --cover capsule.jpg --hero wide.jpg --logo logo.png`: the cover is a 16:9 card with
