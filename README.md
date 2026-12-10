@@ -91,7 +91,9 @@ banner, objective, preparation), cards (hand, deck builder, reward, inspect), un
 up, promotion, relationships, joining), world (world map, map node, minimap, place name), shops and
 items, results, guidance (tutorial, tip, notification, confirm) and meta (leaderboard, achievements, modes, save
 and load, credits). `glitchless-ui categories` lists the ids. Search knows their everyday names, so "talking",
-"conversation" and "visual novel" all find dialogue.
+"conversation" and "visual novel" all find dialogue. It lists the screens named by the most of your words, through
+their kind, title, tags, game or group; descriptions and notes count only when nothing is named that way, so a map
+that mentions a shop doesn't come up for "shop".
 
 ## Keep a game's screens current
 

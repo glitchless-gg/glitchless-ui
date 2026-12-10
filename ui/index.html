@@ -226,15 +226,25 @@ const CAT = new Map();
 const many = () => DATA.games.length > 1;
 const stem = (w) => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
 const words = (t) => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(stem);
-const STOP = new Set(words('a an the in of for to and or our my with like from on at is it this that how show me find ui screen screens one'));
+// The same words src/search.js leaves out.
+const STOP = new Set(words('a an the in of for to and or our my we us with like from on at is it this that how show me find look up some any ui screen screens one did do does have has where what which want need make'));
 
-function score(s, q) {
+// A word counts where it names the screen: its kind, title, tags, game or group. Only the screens named by the most
+// query words are listed, and a kind said whole ("level up", "battle scene") beats any. The description and the notes
+// only find screens when no screen is named, so a passing mention ("a town with a shop") never makes a list.
+function score(s, q, phrased) {
   const cat = CAT.get(s.category) || { name: s.categoryName, words: [] };
-  const fields = [[new Set(words([s.category, cat.name, ...(cat.words || [])].join(' '))), 4], [new Set(words(s.title)), 3],
-    [new Set(words(s.tags.join(' '))), 2.5], [new Set(words(s.game + ' ' + s.gameName)), 2], [new Set(words(s.description)), 1], [new Set(words(s.notes)), .5]];
-  let total = 0, hit = 0;
-  for (const w of q) { let best = 0; for (const [set, wt] of fields) if (set.has(w)) best = Math.max(best, wt); if (best) { hit++; total += best; } }
-  return hit ? total + 3 * hit / q.length : 0;
+  const fields = [[new Set(words([s.category, cat.name, ...(cat.words || [])].join(' '))), 4, true], [new Set(words(s.title)), 3, true],
+    [new Set(words(s.tags.join(' '))), 2.5, true], [new Set(words(s.game + ' ' + s.gameName)), 2, true], [new Set(words(s.group)), 1, true],
+    [new Set(words(s.description)), 1, false], [new Set(words(s.notes)), .5, false]];
+  let total = 0, hit = 0, named = 0;
+  for (const w of q) {
+    let best = 0, strong = false;
+    for (const [set, wt, names] of fields) if (set.has(w)) { best = Math.max(best, wt) + (best ? .25 : 0); strong ||= names; }
+    if (best) { hit++; total += best; if (strong) named++; }
+  }
+  if (phrased.has(s.category)) { total += 3; named = q.length + 1; }
+  return { n: hit || named ? total + 3 * hit / Math.max(q.length, 1) : 0, named };
 }
 
 /** A screen's picture and title; the line under it names what the title and the page around it don't. */
@@ -374,7 +384,11 @@ function game(id) {
 function results(text) {
   banner([]);
   const q = words(text).filter((w) => !STOP.has(w));
-  const list = DATA.screens.map((s) => [score(s, q), s]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, s]) => s);
+  const said = ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  const phrased = new Set([...CAT.values()].filter((c) => [c.name, ...(c.words || [])].some((p) => p.includes(' ') && said.includes(` ${p.toLowerCase()} `))).map((c) => c.id));
+  const scored = DATA.screens.map((s) => [score(s, q, phrased), s]).filter(([r]) => r.n > 0);
+  const most = Math.max(0, ...scored.map(([r]) => r.named));
+  const list = scored.filter(([r]) => r.named === most).sort((a, b) => b[0].n - a[0].n || a[1].id.localeCompare(b[1].id)).map(([, s]) => s);
   const m = $('#main'); m.replaceChildren(el('h1', { text: `“${text}”` }), el('p', { class: 'lede', text: `${list.length} screen${list.length === 1 ? '' : 's'}` }));
   m.append(list.length ? el('div', { class: 'grid' }, list.map((s) => card(s))) : el('p', { class: 'empty', text: 'Nothing matches. Try the kind of screen: dialogue, shop, level up, card hand.' }));
 }

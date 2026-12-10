@@ -54,6 +54,9 @@ lists the kinds of screen. Nothing found? Say so, and offer to add the screen.
    `glitchless-ui game my-game --name "My Game" --genre "tactics RPG" --style "pixel art" --platforms "PC,Steam Deck" --input "gamepad" --repo /path/to/repo`.
    Give it its art for the library's home page if the project has store art: `--cover` (a 16:9 capsule with the
    name), `--hero` (a wide picture with no words) and `--logo` (the name on a clear background).
+   Search finds a screen by its kind, title, tags, game and group; the description and notes only count when
+   nothing is named that way. So put what the screen is and its main parts in the title and tags, and leave
+   out tags for things it only mentions (a shop's name on a map is not a `shop` tag).
 4. **Check it:** `glitchless-ui search <words> --game my-game` finds it, and the preview looks right.
 
 The library shows off UI, so write about the screen, and choose for yourself what to put in:

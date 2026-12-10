@@ -1,6 +1,9 @@
 // Finding screens from plain words: "talking scene in my tactics game", "level up", "shop with a
 // compare panel". A word counts most where it names the kind of screen (its category and that
-// category's words), then the title, the tags, the game, the description and the notes.
+// category's words), then the title, the tags, the game, the group, the description and the notes.
+// Only the screens named by the most query words (by kind, title, tags, game or group) are listed, and a kind
+// said whole ("level up", "battle scene") beats any. The description and the notes only find screens when no
+// screen is named, so a passing mention ("a town with a shop") never makes a list.
 
 import { CATEGORIES, category as categoryOf, findCategory } from './categories.js';
 import { openLibrary, resolveScreen, slug } from './library.js';
@@ -56,21 +59,24 @@ export function search(root, { query = '', game, category, tag, own, limit = 10 
         [wordSet(s.tags || []), 2.5],
         [gameWords, 2],
         [wordSet(cat.groupName), 1],
-        [wordSet(s.description), 1],
-        [wordSet(s.notes), 0.5],
+        [wordSet(s.description), 1, false],
+        [wordSet(s.notes), 0.5, false],
       ];
-      let score = 0, matched = 0;
+      let score = 0, matched = 0, named = 0;
       for (const w of q) {
-        let best = 0;
-        for (const [set, weight] of fields) if (set.has(w)) best = Math.max(best, weight) + (best ? 0.25 : 0);
-        if (best) { matched++; score += best; }
+        let best = 0, names = false;
+        for (const [set, weight, strong = true] of fields) if (set.has(w)) { best = Math.max(best, weight) + (best ? 0.25 : 0); names ||= strong; }
+        if (best) { matched++; score += best; if (names) named++; }
       }
-      if (phraseHits.has(s.category)) score += 3;
+      if (phraseHits.has(s.category)) { score += 3; named = q.length + 1; }
       if (q.length && !matched && !phraseHits.has(s.category)) continue;
       if (q.length) score += 3 * (matched / q.length);
-      results.push({ score: Math.round(score * 100) / 100, ...resolveScreen(lib, gameId, s) });
+      results.push({ score: Math.round(score * 100) / 100, named, ...resolveScreen(lib, gameId, s) });
     }
   }
+  const most = Math.max(0, ...results.map((r) => r.named));
+  if (q.length) for (let i = results.length - 1; i >= 0; i--) if (results[i].named !== most) results.splice(i, 1);
+  for (const r of results) delete r.named;
   if (q.length) results.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   else results.sort((a, b) => a.game.localeCompare(b.game) || a.group.localeCompare(b.group) || a.category.localeCompare(b.category) || a.id.localeCompare(b.id));
   return { results: results.slice(0, limit > 0 ? limit : results.length), total: results.length };

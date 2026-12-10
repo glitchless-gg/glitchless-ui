@@ -52,6 +52,13 @@ test('search finds a talking scene by plain words, with the game named', (t) => 
   assert.equal(search(lib, { query: 'nothing like this zzz' }).results.length, 0);
 });
 
+test('search lists only screens a word names, unless only descriptions match', (t) => {
+  const { lib, shots } = seed(t);
+  addScreen(lib, { file: picture(shots, 'map.png'), game: 'star-game', title: 'World map: roads between towns', category: 'world-map', description: 'A town with a shop shows a coin.' });
+  assert.deepEqual(search(lib, { query: 'shop' }).results.map((r) => r.id), ['star-game/shop-buy-and-sell'], 'a passing mention of a shop is not a shop');
+  assert.deepEqual(search(lib, { query: 'coin' }).results.map((r) => r.id), ['star-game/world-map-roads-between-towns'], 'a word only a description has still finds it');
+});
+
 test('update changes words, remove moves the files to the trash', (t) => {
   const { lib } = seed(t);
   const s = updateScreen(lib, 'star-game/shop-buy-and-sell', { notes: 'Compare is always visible.', tags: 'compare' });
