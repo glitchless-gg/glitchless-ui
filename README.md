@@ -8,7 +8,7 @@ behind it.
 ## Set it up with your coding agent
 
 Open your game's folder in Claude Code, Codex, Cursor or another coding agent and paste the prompt below. The
-agent installs the `glitchless-ui` command from this repo, connects itself to the library's MCP server for all
+agent installs the `glitchless-ui` command from npm, connects itself to the library's MCP server for all
 your projects, adds the skill to the folder it loads skills from, and offers to add this game's screens. Those
 changes are outside the game's folder: the command is installed for your user, and the library lives in
 `~/.glitchless-ui`. Nothing leaves your computer.
@@ -24,7 +24,7 @@ outside this folder, by pasting this.
 1. Check Node: `node --version` has to say 20 or newer. If it is older or missing, stop and tell me.
 
 2. Install the command for my user. First run `command -v glitchless-ui`: if it finds one, tell me
-   where and ask before replacing it. Then `npm install -g github:glitchless-gg/glitchless-ui`, and
+   where and ask before replacing it. Then `npm install -g glitchless-ui`, and
    run `glitchless-ui where` (the library's folder, ~/.glitchless-ui unless I set
    GLITCHLESS_UI_LIBRARY) and `glitchless-ui games`. If your sandbox blocks a step, ask me to approve
    it. If the install fails for permissions, tell me. Never use sudo.
@@ -104,7 +104,7 @@ The MCP server gives an agent five tools: `ui_search` (results, with the top pic
 `ui_games`, `ui_add` and `ui_update`.
 
 ```bash
-npm install -g github:glitchless-gg/glitchless-ui                     # the command, for your user
+npm install -g glitchless-ui                                          # the command, for your user
 claude mcp add --scope user glitchless-ui -- glitchless-ui mcp         # Claude Code
 ```
 
